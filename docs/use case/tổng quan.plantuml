@@ -1,0 +1,21 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Người dùng" as ND
+
+package "Phần mềm Quản lý hóa đơn" {
+    usecase "Lập hóa đơn" as UC_LapHoaDon
+    usecase "Thống kê" as UC_ThongKe
+    usecase "Quản lý hóa đơn" as UC_QuanLyHoaDon
+    usecase "Quản lý sản phẩm" as UC_QuanLySanPham
+    usecase "Quản lý khách hàng" as UC_QuanLyKhachHang
+}
+
+ND -- UC_QuanLyHoaDon
+ND -- UC_ThongKe
+ND -- UC_QuanLySanPham
+ND -- UC_QuanLyKhachHang
+ND -- UC_LapHoaDon
+
+@enduml

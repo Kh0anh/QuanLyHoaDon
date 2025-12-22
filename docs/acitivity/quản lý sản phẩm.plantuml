@@ -1,0 +1,89 @@
+@startuml
+title Activity - Quản lý sản phẩm (Người dùng)
+
+start
+:Chọn tab "Quản lý sản phẩm";
+:Hiển thị danh sách sản phẩm;
+
+repeat
+:Chọn thao tác;
+
+if (Tìm/Lọc?) then (Có)
+  :Nhập từ khóa (mã/tên);
+  :Bấm "Tìm/Lọc";
+  if (Có kết quả?) then (Có)
+    :Hiển thị danh sách theo điều kiện;
+  else (Không)
+    :Hiển thị rỗng + thông báo "Không tìm thấy";
+  endif
+
+elseif (Xem chi tiết?) then (Có)
+  if (Đã chọn sản phẩm?) then (Có)
+    :Bấm "Xem chi tiết";
+    :Hiển thị thông tin chi tiết sản phẩm\n(mã/tên/đơn giá/hình ảnh/trạng thái...);
+  else (Không)
+    :Thông báo "Vui lòng chọn sản phẩm";
+  endif
+
+elseif (Thêm sản phẩm?) then (Có)
+  :Bấm "Thêm";
+  :Nhập thông tin sản phẩm;
+  :Chọn hình ảnh (nếu có);
+  :Bấm "Lưu";
+  if (Dữ liệu hợp lệ?) then (Có)
+    :Tạo mã SP (nếu tự sinh);
+    :Lưu sản phẩm;
+    :Thông báo "Thêm thành công";
+    :Làm mới danh sách;
+  else (Không)
+    :Thông báo lỗi nhập liệu;
+  endif
+
+elseif (Chỉnh sửa sản phẩm?) then (Có)
+  if (Đã chọn sản phẩm?) then (Có)
+    :Bấm "Chỉnh sửa";
+    :Cập nhật thông tin sản phẩm;
+    :Cập nhật hình ảnh (nếu cần);
+    :Chọn Trạng thái (Hoạt động/Ngưng bán);
+    :Bấm "Lưu";
+    if (Dữ liệu hợp lệ?) then (Có)
+      :Cập nhật sản phẩm (kể cả trạng thái);
+      if (Trạng thái = Ngưng bán?) then (Có)
+        :Ghi nhận: SP không hiển thị\nkhi chọn SP để lập hóa đơn;
+      endif
+      :Thông báo "Cập nhật thành công";
+      :Làm mới danh sách;
+    else (Không)
+      :Thông báo lỗi nhập liệu;
+    endif
+  else (Không)
+    :Thông báo "Vui lòng chọn sản phẩm";
+  endif
+
+elseif (Xóa sản phẩm?) then (Có)
+  if (Đã chọn sản phẩm?) then (Có)
+    :Bấm "Xóa";
+    :Xác nhận (Đồng ý/Hủy);
+    if (Đồng ý?) then (Có)
+      if (Sản phẩm đã phát sinh hóa đơn?) then (Có)
+        :Thông báo "Không thể xóa SP đã phát sinh hóa đơn"\n(đề xuất chuyển Ngưng bán);
+      else (Không)
+        :Xóa sản phẩm;
+        :Thông báo "Xóa thành công";
+        :Làm mới danh sách;
+      endif
+    else (Hủy)
+      :Không xóa;
+    endif
+  else (Không)
+    :Thông báo "Vui lòng chọn sản phẩm";
+  endif
+
+else (Thoát tab)
+  break
+endif
+
+repeat while (Tiếp tục thao tác trong tab?) is (Có)
+
+stop
+@enduml

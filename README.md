@@ -8,4 +8,4 @@ Repository Git cho **đề tài môn Kỹ năng nghề nghiệp** với chủ đ
 
 ## Thành viên thực hiện
 - **220979** — Trần Nguyễn Chí Khanh
-- **220000** — Đỗ Hoàng Khải
+- **225594** — Đỗ Hoàng Khải

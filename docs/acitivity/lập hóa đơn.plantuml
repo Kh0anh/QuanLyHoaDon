@@ -1,0 +1,95 @@
+@startuml
+title Activity - Lập hóa đơn (Người dùng)
+
+start
+:Chọn tab "Lập hóa đơn";
+:Hiển thị form lập hóa đơn;
+
+' Chọn khách hàng
+if (Hóa đơn bắt buộc có khách hàng?) then (Có)
+  if (Đã có khách hàng?) then (Có)
+    :Chọn khách hàng;
+  else (Không)
+    :Bấm "Thêm khách hàng nhanh";
+    :Nhập thông tin khách hàng;
+    :Bấm "Lưu khách hàng";
+    if (Thông tin hợp lệ?) then (Có)
+      :Lưu khách hàng;
+      :Gán khách hàng vào hóa đơn;
+    else (Không)
+      :Thông báo lỗi nhập liệu;
+      :Nhập lại / Hủy;
+      if (Hủy thêm KH?) then (Có)
+        stop
+      endif
+    endif
+  endif
+else (Không)
+  :Có thể chọn khách hàng hoặc để "Khách lẻ";
+endif
+
+' Thêm sản phẩm vào hóa đơn
+repeat
+:Nhập từ khóa tìm sản phẩm (mã/tên);
+:Bấm "Tìm";
+
+if (Có kết quả?) then (Có)
+  :Chọn sản phẩm;
+  :Nhập số lượng;
+  if (Số lượng hợp lệ?) then (Có)
+    if (Sản phẩm đã có trong chi tiết?) then (Có)
+      :Chọn cách xử lý\n(Cộng dồn / Tạo dòng mới);
+    endif
+    :Thêm vào chi tiết hóa đơn;
+    :Tính thành tiền dòng;
+    :Tính tổng tiền hóa đơn;
+  else (Không)
+    :Thông báo "Số lượng không hợp lệ";
+  endif
+else (Không)
+  :Thông báo "Không tìm thấy sản phẩm";
+endif
+
+repeat while (Thêm sản phẩm nữa?) is (Có)
+
+if (Có dòng hàng trong hóa đơn?) then (Có)
+  :Nhập ghi chú (nếu có);
+  :Bấm "Lưu hóa đơn";
+
+  if (Dữ liệu hóa đơn hợp lệ?) then (Có)
+    :Tạo mã hóa đơn;
+    :Lưu hóa đơn + chi tiết;
+    :Thông báo "Lưu thành công";
+
+    if (In hóa đơn hoặc Lưu hình ảnh?) then (Có)
+      :Chọn "In" hoặc "Lưu hình ảnh";
+      :Xem trước hóa đơn;
+      if (Chọn In?) then (In)
+        :Chọn máy in;
+        :Xác nhận In;
+        if (In thành công?) then (Có)
+          :Thông báo "In thành công";
+        else (Không)
+          :Thông báo lỗi in;
+        endif
+      else (Lưu hình)
+        :Chọn thư mục + tên file;
+        :Xác nhận lưu;
+        if (Lưu thành công?) then (Có)
+          :Thông báo "Lưu ảnh thành công";
+        else (Không)
+          :Thông báo lỗi lưu file;
+        endif
+      endif
+    endif
+
+  else (Không)
+    :Thông báo lỗi (thiếu dữ liệu/không hợp lệ);
+  endif
+
+else (Không)
+  :Thông báo "Hóa đơn chưa có sản phẩm";
+endif
+
+stop
+@enduml

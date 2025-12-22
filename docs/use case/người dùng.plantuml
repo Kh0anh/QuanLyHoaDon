@@ -1,0 +1,65 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Người dùng" as ND
+
+package "Phần mềm Quản lý hóa đơn" {
+    usecase "Thống kê" as UC_ThongKe
+
+    usecase "Lập hóa đơn" as UC_LapHoaDon
+    usecase "Tìm kiếm sản phẩm" as UC_TimKiemSanPhamKhiLapHD
+    usecase "Thêm khách hàng (khi lập hóa đơn)" as UC_ThemKhachHangKhiLapHD
+    usecase "In hóa đơn || Lưu hình ảnh hóa đơn" as UC_InHoaDon
+
+    usecase "Quản lý hóa đơn" as UC_QuanLyHoaDon
+    usecase "Xem danh sách hóa đơn" as UC_XemDanhSachHoaDon
+    usecase "Chỉnh sửa hóa đơn" as UC_ChinhSuaHoaDon
+    usecase "Xem chi tiết hóa đơn" as UC_XemChiTietHoaDon
+    usecase "Xóa hóa đơn" as UC_XoaHoaDon
+
+    usecase "Quản lý khách hàng" as UC_QuanLyKhachHang
+    usecase "Xem danh sách khách hàng" as UC_XemDanhSachKhachHang
+    usecase "Xem chi tiết khách hàng" as UC_XemChiTietKhachHang
+    usecase "Thêm khách hàng" as UC_ThemKhachHang
+    usecase "Chỉnh sửa khách hàng" as UC_ChinhSuaKhachHang
+    usecase "Xóa khách hàng" as UC_XoaKhachHang
+
+    usecase "Quản lý sản phẩm" as UC_QuanLySanPham
+    usecase "Xem danh sách sản phẩm" as UC_XemDanhSachSanPham
+    usecase "Thêm sản phẩm" as UC_ThemSanPham
+    usecase "Xem chi tiết sản phẩm" as UC_XemChiTietSanPham
+    usecase "Chỉnh sửa sản phẩm" as UC_ChinhSuaSanPham
+    usecase "Xóa sản phẩm" as UC_XoaSanPham
+}
+
+ND -- UC_ThongKe
+
+ND -- UC_LapHoaDon
+
+UC_LapHoaDon <.. UC_TimKiemSanPhamKhiLapHD : <<extend>>
+UC_LapHoaDon <.. UC_ThemKhachHangKhiLapHD : <<extend>>
+UC_LapHoaDon <.. UC_InHoaDon : <<extend>>
+
+ND -- UC_QuanLyHoaDon
+UC_QuanLyHoaDon ..> UC_XemDanhSachHoaDon
+UC_QuanLyHoaDon ..> UC_ChinhSuaHoaDon
+UC_QuanLyHoaDon ..> UC_XoaHoaDon
+UC_QuanLyHoaDon ..> UC_XemChiTietHoaDon
+
+
+ND -- UC_QuanLyKhachHang
+UC_QuanLyKhachHang ..> UC_XemDanhSachKhachHang
+UC_QuanLyKhachHang ..> UC_XemChiTietKhachHang
+UC_QuanLyKhachHang ..> UC_ThemKhachHang
+UC_QuanLyKhachHang ..> UC_ChinhSuaKhachHang
+UC_QuanLyKhachHang ..> UC_XoaKhachHang
+
+ND -- UC_QuanLySanPham
+UC_QuanLySanPham ..> UC_XemDanhSachSanPham
+UC_QuanLySanPham ..> UC_ThemSanPham
+UC_QuanLySanPham ..> UC_ChinhSuaSanPham
+UC_QuanLySanPham ..> UC_XoaSanPham
+UC_QuanLySanPham ..> UC_XemChiTietSanPham
+
+@enduml

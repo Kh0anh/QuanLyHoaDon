@@ -1,0 +1,84 @@
+@startuml
+title Activity - Quản lý khách hàng (Người dùng)
+
+start
+:Chọn tab "Quản lý khách hàng";
+:Hiển thị danh sách khách hàng;
+
+repeat
+:Chọn thao tác;
+
+if (Tìm/Lọc?) then (Có)
+  :Nhập từ khóa (mã/tên/SĐT);
+  :Bấm "Tìm/Lọc";
+  if (Có kết quả?) then (Có)
+    :Hiển thị danh sách theo điều kiện;
+  else (Không)
+    :Hiển thị rỗng + thông báo "Không tìm thấy";
+  endif
+
+elseif (Xem chi tiết?) then (Có)
+  if (Đã chọn khách hàng?) then (Có)
+    :Bấm "Xem chi tiết";
+    :Hiển thị thông tin chi tiết khách hàng;
+    :Bấm "Đóng/Quay lại";
+  else (Không)
+    :Thông báo "Vui lòng chọn khách hàng";
+  endif
+
+elseif (Thêm khách hàng?) then (Có)
+  :Bấm "Thêm";
+  :Nhập thông tin khách hàng;
+  :Bấm "Lưu";
+  if (Dữ liệu hợp lệ?) then (Có)
+    :Tạo mã KH (nếu tự sinh);
+    :Lưu khách hàng;
+    :Thông báo "Thêm thành công";
+    :Làm mới danh sách;
+  else (Không)
+    :Thông báo lỗi nhập liệu;
+  endif
+
+elseif (Chỉnh sửa khách hàng?) then (Có)
+  if (Đã chọn khách hàng?) then (Có)
+    :Bấm "Chỉnh sửa";
+    :Cập nhật thông tin;
+    :Bấm "Lưu";
+    if (Dữ liệu hợp lệ?) then (Có)
+      :Cập nhật khách hàng;
+      :Thông báo "Cập nhật thành công";
+      :Làm mới danh sách;
+    else (Không)
+      :Thông báo lỗi nhập liệu;
+    endif
+  else (Không)
+    :Thông báo "Vui lòng chọn khách hàng";
+  endif
+
+elseif (Xóa khách hàng?) then (Có)
+  if (Đã chọn khách hàng?) then (Có)
+    :Bấm "Xóa";
+    :Xác nhận (Đồng ý/Hủy);
+    if (Đồng ý?) then (Có)
+      if (Khách hàng đã phát sinh hóa đơn?) then (Có)
+        :Thông báo "Không thể xóa KH đã có hóa đơn"\n(hoặc chuyển Ngưng hoạt động);
+      else (Không)
+        :Xóa khách hàng;
+        :Thông báo "Xóa thành công";
+        :Làm mới danh sách;
+      endif
+    else (Hủy)
+      :Không xóa;
+    endif
+  else (Không)
+    :Thông báo "Vui lòng chọn khách hàng";
+  endif
+
+else (Thoát tab)
+  break
+endif
+
+repeat while (Tiếp tục thao tác trong tab?) is (Có)
+
+stop
+@enduml

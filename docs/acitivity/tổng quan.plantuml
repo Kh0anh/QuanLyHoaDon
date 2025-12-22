@@ -1,0 +1,34 @@
+@startuml
+title Activity - Tổng quan (Người dùng)
+
+start
+:Khởi động ứng dụng;
+:Hiển thị giao diện chính (Tab Control);
+
+repeat
+:Người dùng chọn tab;
+
+if (Chọn tab "Thống kê"?) then (Có)
+  :Đi tới Activity "Thống kê"\n(đã đặc tả riêng);
+
+elseif (Chọn tab "Lập hóa đơn"?) then (Có)
+  :Đi tới Activity "Lập hóa đơn";
+
+elseif (Chọn tab "Quản lý hóa đơn"?) then (Có)
+  :Đi tới Activity "Quản lý hóa đơn"\n(nếu cần tách riêng);
+
+elseif (Chọn tab "Quản lý khách hàng"?) then (Có)
+  :Đi tới Activity "Quản lý khách hàng";
+
+elseif (Chọn tab "Quản lý sản phẩm"?) then (Có)
+  :Đi tới Activity "Quản lý sản phẩm";
+
+else (Khác)
+  :Không xác định tab;
+endif
+
+repeat while (Tiếp tục sử dụng?) is (Có)
+
+:Thoát ứng dụng;
+stop
+@enduml
