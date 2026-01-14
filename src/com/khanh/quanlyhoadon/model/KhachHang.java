@@ -1,6 +1,7 @@
 package com.khanh.quanlyhoadon.model;
 
 public class KhachHang {
+	
     private int maKhachHang;
     private String hoTen;       // Bắt buộc, độ dài 2-50 ký tự
     private String soDienThoai; // Bắt buộc, 10 chữ số, dùng để định danh khách hàng

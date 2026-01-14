@@ -1,6 +1,7 @@
 package com.khanh.quanlyhoadon.model;
 
 public class SanPham {
+	
     private int maSanPham;
     private String tenSanPham;    // Bắt buộc, không rỗng
     private double donGia;        // Giá bán hiện hành, phải >= 0
@@ -10,7 +11,9 @@ public class SanPham {
     private String moTa;
     
     // 1: Đang kinh doanh, 0: Ngừng kinh doanh (Không hiện trong danh sách chọn khi lập hóa đơn)
-    private int trangThai;        
+    private int trangThai; 
+    
+	// SQLite lưu trữ ngày giờ dưới dạng TEXT (ISO-8601: yyyy-MM-dd HH:mm:ss)
     private String ngayTao;
 
     public SanPham() {

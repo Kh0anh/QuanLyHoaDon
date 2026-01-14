@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class HoaDon {
+	
     private int maHoaDon;
     private String ngayLap;
     private int maKhachHang; // FK tham chiếu bảng KhachHang
@@ -11,6 +12,9 @@ public class HoaDon {
     
     // Tổng tiền của hóa đơn
     private double tongTien;
+    
+    // Field tạm để hiển thị tên khách hàng Listview
+    private String tenKhachHang;
     
     // Danh sách chi tiết, dùng để truyền trọn gói dữ liệu hóa đơn xuống DAO để xử lý
     // Field này không map trực tiếp vào bảng HoaDon trong DB
@@ -41,6 +45,9 @@ public class HoaDon {
 
     public double getTongTien() { return tongTien; }
     public void setTongTien(double tongTien) { this.tongTien = tongTien; }
+    
+    public String getTenKhacHang() { return tenKhachHang; }
+    public void setTongTien(String tenKhachHang) { this.tenKhachHang = tenKhachHang; }
 
     public List<ChiTietHoaDon> getListChiTiet() { return listChiTiet; }
     public void setListChiTiet(List<ChiTietHoaDon> listChiTiet) { this.listChiTiet = listChiTiet; }
