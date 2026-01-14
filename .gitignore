@@ -5,4 +5,5 @@
 .project
 *.class
 *.sqlite3
+*.properties
 .DS_Store
