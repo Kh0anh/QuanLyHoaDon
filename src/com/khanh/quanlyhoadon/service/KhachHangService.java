@@ -6,49 +6,49 @@ import com.khanh.quanlyhoadon.model.KhachHang;
 
 public class KhachHangService {
 
-    private KhachHangDAO khachHangDAO;
+	private KhachHangDAO khachHangDAO;
 
-    public KhachHangService() {
-        this.khachHangDAO = new KhachHangDAO();
-    }
+	public KhachHangService() {
+		this.khachHangDAO = new KhachHangDAO();
+	}
 
-    public List<KhachHang> layTatCaKhachHang() {
-        return khachHangDAO.layTatCa();
-    }
+	public List<KhachHang> layTatCaKhachHang() {
+		return khachHangDAO.layTatCa();
+	}
 
-    public List<KhachHang> timKiemKhachHang(String tuKhoa) {
-        return khachHangDAO.timKiem(tuKhoa);
-    }
+	public List<KhachHang> timKiemKhachHang(String tuKhoa) {
+		return khachHangDAO.timKiem(tuKhoa);
+	}
 
-    public String themKhachHang(KhachHang kh) {
-        if (kh.getHoTen() == null || kh.getHoTen().trim().isEmpty()) {
-            return "Tên khách hàng không được để trống!";
-        }
+	public String themKhachHang(KhachHang kh) {
+		if (kh.getHoTen() == null || kh.getHoTen().trim().isEmpty()) {
+			return "Tên khách hàng không được để trống!";
+		}
 
-        boolean ok = khachHangDAO.them(kh);
-        return ok ? "Thêm khách hàng thành công!" : "Thêm thất bại, vui lòng thử lại.";
-    }
+		boolean ok = khachHangDAO.them(kh);
+		return ok ? "Thêm khách hàng thành công!" : "Thêm thất bại, vui lòng thử lại.";
+	}
 
-    public String suaKhachHang(KhachHang kh) {
-        if (kh.getMaKhachHang() <= 0) {
-            return "Mã khách hàng không hợp lệ!";
-        }
-        if (kh.getHoTen().trim().isEmpty()) {
-            return "Tên khách hàng không được để trống!";
-        }
+	public String suaKhachHang(KhachHang kh) {
+		if (kh.getMaKhachHang() <= 0) {
+			return "Mã khách hàng không hợp lệ!";
+		}
+		if (kh.getHoTen().trim().isEmpty()) {
+			return "Tên khách hàng không được để trống!";
+		}
 
-        boolean ok = khachHangDAO.sua(kh);
-        return ok ? "Cập nhật khách hàng thành công!" : "Cập nhật thất bại!";
-    }
+		boolean ok = khachHangDAO.sua(kh);
+		return ok ? "Cập nhật khách hàng thành công!" : "Cập nhật thất bại!";
+	}
 
-    public String xoaKhachHang(int maKhachHang) {
-        boolean daMuaHang = khachHangDAO.kiemTraCoGiaoDich(maKhachHang);
-        
-        if (daMuaHang) {
-            return "Khách hàng này đã có hóa đơn, không thể xóa (Chỉ có thể sửa)!";
-        }
+	public String xoaKhachHang(int maKhachHang) {
+		boolean daMuaHang = khachHangDAO.kiemTraCoGiaoDich(maKhachHang);
 
-        boolean ok = khachHangDAO.xoa(maKhachHang);
-        return ok ? "Xóa khách hàng thành công!" : "Xóa thất bại!";
-    }
+		if (daMuaHang) {
+			return "Khách hàng này đã có hóa đơn, không thể xóa (Chỉ có thể sửa)!";
+		}
+
+		boolean ok = khachHangDAO.xoa(maKhachHang);
+		return ok ? "Xóa khách hàng thành công!" : "Xóa thất bại!";
+	}
 }

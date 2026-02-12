@@ -33,6 +33,7 @@ public class HoaDonDialog extends JDialog {
     private SanPhamService sanPhamService;
 
     private HoaDon hoaDonEdit;
+    private boolean isEditMode = false;
     private boolean isSuccess = false;
     private List<ChiTietHoaDon> listChiTiet;
 
@@ -40,24 +41,25 @@ public class HoaDonDialog extends JDialog {
     private KhachHang selectedKhachHang = null;
     private List<KhachHang> listKhachHangCache;
     private JPopupMenu popupKhachHang;
-    
-    // --- MỚI: Cờ đánh dấu để tránh xung đột sự kiện ---
-    private boolean isAdjusting = false; 
-    
-    private final Color COLOR_ERROR = new Color(255, 220, 220); 
+
+    private boolean isAdjusting = false;
+
+    private final Color COLOR_ERROR = new Color(255, 220, 220);
 
     private JDateChooser txtNgayLap;
     private final String DATE_FORMAT = "HH:mm dd/MM/yyyy";
-    
+
     private JLabel lblTongTien;
     private JTextArea txtGhiChu;
     private JTable tableChiTiet;
     private DefaultTableModel tableModel;
 
-    public HoaDonDialog(Frame parent, HoaDon hoaDonEdit, HoaDonService hoaDonService) {
-        super(parent, hoaDonEdit == null ? "Tạo Hóa Đơn Mới" : "Chi Tiết Hóa Đơn", true);
+    public HoaDonDialog(Frame parent, HoaDon hoaDonEdit, HoaDonService hoaDonService, boolean isEditMode) {
+        super(parent, determineTitle(hoaDonEdit, isEditMode), true);
         this.hoaDonEdit = hoaDonEdit;
         this.hoaDonService = hoaDonService;
+        this.isEditMode = isEditMode;
+        
         this.khachHangService = new KhachHangService();
         this.sanPhamService = new SanPhamService();
         this.listChiTiet = new ArrayList<>();
@@ -71,6 +73,12 @@ public class HoaDonDialog extends JDialog {
         initUI();
         loadData();
     }
+    
+    private static String determineTitle(HoaDon hd, boolean isEdit) {
+        if (hd == null) return "Tạo Hóa Đơn Mới";
+        if (isEdit) return "Chỉnh Sửa Hóa Đơn - " + hd.getMaHoaDon();
+        return "Chi Tiết Hóa Đơn - " + hd.getMaHoaDon();
+    }
 
     private void initUI() {
         JPanel pnlMain = new JPanel(new BorderLayout(10, 10));
@@ -83,10 +91,12 @@ public class HoaDonDialog extends JDialog {
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
         txtKhachHang = new JTextField();
-        txtKhachHang.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        txtKhachHang.setPreferredSize(new Dimension(300, 32));
+        txtKhachHang.setFont(new Font("Arial", Font.BOLD, 13));
         txtKhachHang.setToolTipText("Nhập Mã, Tên hoặc SĐT để tìm kiếm...");
-        
+
         txtNgayLap = new JDateChooser();
+        txtNgayLap.setPreferredSize(new Dimension(300, 32));
         txtNgayLap.setDateFormatString(DATE_FORMAT);
         txtNgayLap.setDate(new Date());
 
@@ -105,7 +115,8 @@ public class HoaDonDialog extends JDialog {
 
         gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0;
         pnlInfo.add(new JLabel("Ghi chú:"), gbc);
-        gbc.gridx = 1; gbc.gridy = 1; gbc.gridwidth = 3; gbc.weightx = 1.0;
+        gbc.gridx = 1; gbc.gridy = 1; gbc.gridwidth = 3;
+        gbc.weightx = 1.0;
         pnlInfo.add(new JScrollPane(txtGhiChu), gbc);
 
         pnlMain.add(pnlInfo, BorderLayout.NORTH);
@@ -115,28 +126,37 @@ public class HoaDonDialog extends JDialog {
 
         JPanel pnlTools = new JPanel(new FlowLayout(FlowLayout.LEFT));
         JButton btnThemSP = new JButton("Thêm Sản Phẩm");
-        btnThemSP.setBackground(new Color(0, 153, 76)); btnThemSP.setForeground(Color.WHITE);
-        
+        btnThemSP.setPreferredSize(new Dimension(120, 32));
+        btnThemSP.setBackground(new Color(0, 153, 76));
+        btnThemSP.setForeground(Color.WHITE);
+
         JButton btnXoaSP = new JButton("Xóa Sản Phẩm");
-        btnXoaSP.setBackground(new Color(204, 0, 0)); btnXoaSP.setForeground(Color.WHITE);
-        
+        btnXoaSP.setPreferredSize(new Dimension(120, 32));
+        btnXoaSP.setBackground(new Color(204, 0, 0));
+        btnXoaSP.setForeground(Color.WHITE);
+
         pnlTools.add(btnThemSP);
         pnlTools.add(btnXoaSP);
 
-        String[] cols = {"Mã", "Hình Ảnh", "Tên Sản Phẩm", "Đơn Giá", "Số Lượng", "Thành Tiền"};
+        String[] cols = { "Mã", "Hình Ảnh", "Tên Sản Phẩm", "Đơn Giá", "Số Lượng", "Thành Tiền" };
         tableModel = new DefaultTableModel(cols, 0) {
-            @Override public boolean isCellEditable(int row, int column) { return false; }
-            @Override public Class<?> getColumnClass(int columnIndex) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+
+            @Override
+            public Class<?> getColumnClass(int columnIndex) {
                 return columnIndex == 1 ? ImageIcon.class : Object.class;
             }
         };
         tableChiTiet = new JTable(tableModel);
-        tableChiTiet.setRowHeight(60); 
-        
+        tableChiTiet.setRowHeight(60);
+
         tableChiTiet.getColumnModel().getColumn(0).setPreferredWidth(50);
         tableChiTiet.getColumnModel().getColumn(1).setPreferredWidth(60);
         tableChiTiet.getColumnModel().getColumn(2).setPreferredWidth(250);
-        
+
         DefaultTableCellRenderer rightRenderer = new DefaultTableCellRenderer();
         rightRenderer.setHorizontalAlignment(JLabel.RIGHT);
         tableChiTiet.getColumnModel().getColumn(3).setCellRenderer(rightRenderer);
@@ -151,22 +171,25 @@ public class HoaDonDialog extends JDialog {
         JPanel pnlBottom = new JPanel(new BorderLayout());
         JPanel pnlTotal = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         lblTongTien = new JLabel("0 VNĐ");
-        lblTongTien.setFont(new Font("Arial", Font.BOLD, 24));
-        lblTongTien.setForeground(Color.RED);
-        pnlTotal.add(new JLabel("TỔNG TIỀN: "));
+        lblTongTien.setFont(new Font("Arial", Font.BOLD, 16));
+        lblTongTien.setForeground(new Color(204, 0, 0));
+        pnlTotal.add(new JLabel("Tổng tiền: "));
         pnlTotal.add(lblTongTien);
 
         JPanel pnlAction = new JPanel(new FlowLayout(FlowLayout.CENTER));
+
+        String btnText = "Thêm Hóa Đơn";
+        if (hoaDonEdit != null && isEditMode) {
+            btnText = "Cập Nhật";
+        }
         
-        JButton btnLuu = new JButton("Thêm Hóa Đơn");
-        btnLuu.setPreferredSize(new Dimension(180, 45));
-        btnLuu.setBackground(new Color(0, 102, 204)); 
+        JButton btnLuu = new JButton(btnText);
+        btnLuu.setPreferredSize(new Dimension(120, 32));
+        btnLuu.setBackground(new Color(0, 102, 204));
         btnLuu.setForeground(Color.WHITE);
-        btnLuu.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        btnLuu.setIcon(UIManager.getIcon("FileView.floppyDriveIcon")); 
-        
+
         JButton btnHuy = new JButton("Thoát");
-        btnHuy.setPreferredSize(new Dimension(120, 45));
+        btnHuy.setPreferredSize(new Dimension(120, 32));
 
         pnlAction.add(btnLuu);
         pnlAction.add(btnHuy);
@@ -181,24 +204,38 @@ public class HoaDonDialog extends JDialog {
         btnXoaSP.addActionListener(e -> xoaSanPhamKhoiBang());
         btnLuu.addActionListener(e -> luuHoaDon());
         btnHuy.addActionListener(e -> dispose());
-        
+
         setupSearchKhachHang();
 
         if (hoaDonEdit != null) {
-            txtKhachHang.setEnabled(false);
-            btnThemSP.setEnabled(false);
-            btnXoaSP.setEnabled(false);
-            btnLuu.setVisible(false);
-            txtNgayLap.setEnabled(false);
-            this.setTitle("Xem Chi Tiết Hóa Đơn - " + hoaDonEdit.getMaHoaDon());
+            if (!isEditMode) {
+                txtKhachHang.setEnabled(false);
+                btnThemSP.setEnabled(false);
+                btnXoaSP.setEnabled(false);
+                btnLuu.setVisible(false);
+                txtNgayLap.setEnabled(false);
+                txtGhiChu.setEditable(false);
+            } else {
+            }
         }
     }
-    
+
     private void setupSearchKhachHang() {
         txtKhachHang.getDocument().addDocumentListener(new DocumentListener() {
-            @Override public void insertUpdate(DocumentEvent e) { filterKhachHang(); }
-            @Override public void removeUpdate(DocumentEvent e) { filterKhachHang(); }
-            @Override public void changedUpdate(DocumentEvent e) { filterKhachHang(); }
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                filterKhachHang();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                filterKhachHang();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                filterKhachHang();
+            }
         });
 
         txtKhachHang.addKeyListener(new KeyAdapter() {
@@ -213,21 +250,21 @@ public class HoaDonDialog extends JDialog {
     }
 
     private void filterKhachHang() {
-        // --- MỚI: Nếu đang được set text bởi code thì bỏ qua logic lọc ---
-        if (isAdjusting) return;
-        // ---------------------------------------------------------------
-        
+
+        if (isAdjusting)
+            return;
+
         String keyword = txtKhachHang.getText().trim().toLowerCase();
-        
+
         if (keyword.isEmpty()) {
             txtKhachHang.setBackground(Color.WHITE);
             selectedKhachHang = null;
         } else {
-            // Kiểm tra xem text hiện tại có khớp với thông tin khách đã chọn không
+
             if (selectedKhachHang != null) {
-                String fullInfo = String.format("%s - %s (Mã: %d)", 
-                        selectedKhachHang.getHoTen(), selectedKhachHang.getSoDienThoai(), selectedKhachHang.getMaKhachHang());
-                
+                String fullInfo = String.format("%s - %s (Mã: %d)", selectedKhachHang.getHoTen(),
+                        selectedKhachHang.getSoDienThoai(), selectedKhachHang.getMaKhachHang());
+
                 if (txtKhachHang.getText().equals(fullInfo)) {
                     txtKhachHang.setBackground(Color.WHITE);
                 } else {
@@ -242,7 +279,8 @@ public class HoaDonDialog extends JDialog {
         popupKhachHang.setVisible(false);
         popupKhachHang.removeAll();
 
-        if (keyword.isEmpty()) return;
+        if (keyword.isEmpty())
+            return;
 
         int count = 0;
         for (KhachHang kh : listKhachHangCache) {
@@ -251,21 +289,23 @@ public class HoaDonDialog extends JDialog {
             String ma = String.valueOf(kh.getMaKhachHang());
 
             if (ten.contains(keyword) || sdt.contains(keyword) || ma.contains(keyword)) {
-                String displayText = String.format("%s - %s (Mã: %d)", kh.getHoTen(), kh.getSoDienThoai(), kh.getMaKhachHang());
+                String displayText = String.format("%s - %s (Mã: %d)", kh.getHoTen(), kh.getSoDienThoai(),
+                        kh.getMaKhachHang());
                 JMenuItem item = new JMenuItem(displayText);
                 item.addActionListener(e -> {
-                    // --- MỚI: Bật cờ Adjusting trước khi setText ---
+
                     isAdjusting = true;
                     selectedKhachHang = kh;
                     txtKhachHang.setText(displayText);
                     txtKhachHang.setBackground(Color.WHITE);
                     popupKhachHang.setVisible(false);
-                    isAdjusting = false; // Tắt cờ sau khi xong
-                    // -------------------------------------------
+                    isAdjusting = false;
+
                 });
                 popupKhachHang.add(item);
                 count++;
-                if (count >= 10) break;
+                if (count >= 10)
+                    break;
             }
         }
 
@@ -282,26 +322,32 @@ public class HoaDonDialog extends JDialog {
         if (hoaDonEdit != null) {
             for (KhachHang kh : listKhachHangCache) {
                 if (kh.getMaKhachHang() == hoaDonEdit.getMaKhachHang()) {
-                    isAdjusting = true; // Bật cờ khi load dữ liệu ban đầu
+                    isAdjusting = true;
                     selectedKhachHang = kh;
-                    String fullInfo = String.format("%s - %s (Mã: %d)", 
-                            kh.getHoTen(), kh.getSoDienThoai(), kh.getMaKhachHang());
+                    String fullInfo = String.format("%s - %s (Mã: %d)", kh.getHoTen(), kh.getSoDienThoai(),
+                            kh.getMaKhachHang());
                     txtKhachHang.setText(fullInfo);
                     txtKhachHang.setBackground(Color.WHITE);
                     isAdjusting = false;
                     break;
                 }
             }
-            
+
             try {
                 Date date = new SimpleDateFormat(DATE_FORMAT).parse(hoaDonEdit.getNgayLap());
                 txtNgayLap.setDate(date);
             } catch (ParseException e) {
-                txtNgayLap.setDate(new Date()); 
+                try {
+                    Date date = new SimpleDateFormat("yyyy-MM-dd").parse(hoaDonEdit.getNgayLap());
+                    txtNgayLap.setDate(date);
+                } catch(Exception ex) {
+                    txtNgayLap.setDate(new Date());
+                }
             }
-            
+
             txtGhiChu.setText(hoaDonEdit.getGhiChu());
             listChiTiet = hoaDonService.layChiTietHoaDon(hoaDonEdit.getMaHoaDon());
+            if (listChiTiet == null) listChiTiet = new ArrayList<>();
             updateTable();
         }
     }
@@ -310,18 +356,19 @@ public class HoaDonDialog extends JDialog {
         Frame parentFrame = (Frame) SwingUtilities.getWindowAncestor(this);
         ChonSanPhamDialog dialog = new ChonSanPhamDialog(parentFrame, sanPhamService);
         dialog.setVisible(true);
-        
+
         if (dialog.isConfirmed()) {
             SanPham selectedSP = dialog.getSelectedSanPham();
             int soLuong = dialog.getSoLuong();
-            
+
             if (selectedSP != null) {
                 if (selectedSP.getSoLuongTonKho() < soLuong) {
-                    int confirm = JOptionPane.showConfirmDialog(this, 
-                        "Kho chỉ còn " + selectedSP.getSoLuongTonKho() + " " + selectedSP.getDonVi() + 
-                        ". Bạn có chắc muốn xuất bán " + soLuong + "?",
-                        "Cảnh báo tồn kho", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-                    if (confirm != JOptionPane.YES_OPTION) return;
+                    int confirm = JOptionPane.showConfirmDialog(this,
+                            "Kho chỉ còn " + selectedSP.getSoLuongTonKho() + " " + selectedSP.getDonVi()
+                                    + ". Bạn có chắc muốn xuất bán " + soLuong + "?",
+                            "Cảnh báo tồn kho", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+                    if (confirm != JOptionPane.YES_OPTION)
+                        return;
                 }
 
                 boolean exists = false;
@@ -363,94 +410,92 @@ public class HoaDonDialog extends JDialog {
         tableModel.setRowCount(0);
         double total = 0;
         for (ChiTietHoaDon ct : listChiTiet) {
-            SanPham sp = sanPhamService.layTatCaSanPham().stream()
-                    .filter(s -> s.getMaSanPham() == ct.getMaSanPham())
+            SanPham sp = sanPhamService.layTatCaSanPham().stream().filter(s -> s.getMaSanPham() == ct.getMaSanPham())
                     .findFirst().orElse(null);
-            
+
             ImageIcon icon = null;
             if (sp != null) {
                 icon = resizeImage(sp.getHinhAnh(), 50, 50);
             }
 
-            tableModel.addRow(new Object[]{
-                ct.getMaSanPham(),
-                icon,
-                ct.getTenSanPham(),
-                FormatterUtil.formatVND(ct.getDonGia()),
-                ct.getSoLuong(),
-                FormatterUtil.formatVND(ct.getThanhTien())
-            });
+            tableModel.addRow(
+                    new Object[] { ct.getMaSanPham(), icon, ct.getTenSanPham(), FormatterUtil.formatVND(ct.getDonGia()),
+                            ct.getSoLuong(), FormatterUtil.formatVND(ct.getThanhTien()) });
             total += ct.getThanhTien();
         }
         lblTongTien.setText(FormatterUtil.formatVND(total));
     }
 
     private void luuHoaDon() {
-        // --- MỚI: CƠ CHẾ CỨU HỘ KHÁCH HÀNG (Last Chance Recovery) ---
-        // Nếu biến object bị null, thử phân tích text để lấy lại ID
+
         if (selectedKhachHang == null) {
             String txt = txtKhachHang.getText().trim();
-            // Định dạng chuỗi hiển thị là: "Tên - SĐT (Mã: 123)"
+
             if (txt.contains("(Mã:") && txt.endsWith(")")) {
                 try {
-                    int startIndex = txt.lastIndexOf("(Mã:") + 5; // Độ dài "(Mã:" là 4 + 1 khoảng trắng
+                    int startIndex = txt.lastIndexOf("(Mã:") + 5;
                     int endIndex = txt.length() - 1;
                     String idStr = txt.substring(startIndex, endIndex).trim();
                     int id = Integer.parseInt(idStr);
-                    
-                    // Tìm lại trong cache
+
                     for (KhachHang kh : listKhachHangCache) {
                         if (kh.getMaKhachHang() == id) {
-                            selectedKhachHang = kh; // Khôi phục thành công
+                            selectedKhachHang = kh;
                             break;
                         }
                     }
                 } catch (Exception e) {
-                    // Lỗi format, không cứu được -> Chấp nhận lỗi
+
                 }
             }
         }
-        // -----------------------------------------------------------
-
-        if (selectedKhachHang == null) {
-            JOptionPane.showMessageDialog(this, "Vui lòng chọn khách hàng hợp lệ!", "Lỗi", JOptionPane.ERROR_MESSAGE);
-            txtKhachHang.requestFocus();
-            txtKhachHang.setBackground(COLOR_ERROR);
-            return;
-        }
 
         if (listChiTiet.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Hóa đơn phải có ít nhất 1 sản phẩm!", "Lỗi", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Hóa đơn phải có ít nhất 1 sản phẩm!", "Lỗi",
+                    JOptionPane.ERROR_MESSAGE);
             return;
         }
 
         HoaDon hd = new HoaDon();
-        hd.setMaKhachHang(selectedKhachHang.getMaKhachHang());
-        
+        if (selectedKhachHang != null) {
+            hd.setMaKhachHang(selectedKhachHang.getMaKhachHang());  
+        } else {
+            hd.setMaKhachHang(null);
+        }
+
         Date selectedDate = txtNgayLap.getDate();
-        if (selectedDate == null) selectedDate = new Date();
+        if (selectedDate == null)
+            selectedDate = new Date();
         String strDate = new SimpleDateFormat(DATE_FORMAT).format(selectedDate);
         hd.setNgayLap(strDate);
-        
+
         hd.setGhiChu(txtGhiChu.getText().trim());
-        
+
         double tongTien = listChiTiet.stream().mapToDouble(ChiTietHoaDon::getThanhTien).sum();
         hd.setTongTien(tongTien);
 
-        String msg = hoaDonService.taoHoaDonMoi(hd, listChiTiet);
-        
+        String msg;
+        if (isEditMode && hoaDonEdit != null) {
+            hd.setMaHoaDon(hoaDonEdit.getMaHoaDon());
+            msg = hoaDonService.capNhatHoaDon(hd, listChiTiet);
+        } else {
+            msg = hoaDonService.taoHoaDonMoi(hd, listChiTiet);
+        }
+
         JOptionPane.showMessageDialog(this, msg);
-        if (msg.contains("thành công")) {
+        if (msg.toLowerCase().contains("thành công")) {
             isSuccess = true;
             dispose();
         }
     }
-    
+
     private ImageIcon resizeImage(String imagePath, int width, int height) {
-        if (imagePath == null || imagePath.isEmpty()) return null;
+        if (imagePath == null || imagePath.isEmpty())
+            return null;
         try {
             File f = new File(imagePath);
-            if (!f.exists()) return null;
+            if (!f.exists())
+                return null;
             ImageIcon icon = new ImageIcon(imagePath);
             Image img = icon.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH);
             return new ImageIcon(img);

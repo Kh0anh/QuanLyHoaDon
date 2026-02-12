@@ -1,8 +1,6 @@
 package com.khanh.quanlyhoadon.model;
 
 public class ChiTietHoaDon {
-
-    private int maChiTiet;
     private int maHoaDon;
     private int maSanPham;
 
@@ -10,7 +8,7 @@ public class ChiTietHoaDon {
     private double donGia;
     private double thanhTien;
 
-    // --- Field phụ hỗ trợ hiển thị (Không lưu trong bảng ChiTietHoaDon) ---
+    
     private String tenSanPham;
     private String donVi;
 
@@ -23,14 +21,6 @@ public class ChiTietHoaDon {
         this.soLuong = soLuong;
         this.donGia = donGia;
         this.thanhTien = thanhTien;
-    }
-
-    public int getMaChiTiet() {
-        return maChiTiet;
-    }
-
-    public void setMaChiTiet(int maChiTiet) {
-        this.maChiTiet = maChiTiet;
     }
 
     public int getMaHoaDon() {
@@ -67,7 +57,7 @@ public class ChiTietHoaDon {
 
     public double getThanhTien() {
         return thanhTien;
-    }
+	}
 
     public void setThanhTien(double thanhTien) {
         this.thanhTien = thanhTien;

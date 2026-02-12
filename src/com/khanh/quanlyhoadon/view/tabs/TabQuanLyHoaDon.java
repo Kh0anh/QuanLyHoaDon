@@ -19,191 +19,236 @@ import com.khanh.quanlyhoadon.view.dialogs.HoaDonDialog;
 
 public class TabQuanLyHoaDon extends JPanel {
 
-    private HoaDonService service;
-    private JTable table;
-    private DefaultTableModel tableModel;
-    private JTextField txtTimKiem;
-    private Timer searchTimer;
+	private HoaDonService service;
+	private JTable table;
+	private DefaultTableModel tableModel;
+	private JTextField txtTimKiem;
+	private Timer searchTimer;
 
-    public TabQuanLyHoaDon() {
-        this.service = new HoaDonService();
-        setLayout(new BorderLayout(10, 10));
-        setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+	public TabQuanLyHoaDon() {
+		this.service = new HoaDonService();
+		setLayout(new BorderLayout(10, 10));
+		setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JPanel pnlTop = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        txtTimKiem = new JTextField(30);
-        txtTimKiem.setPreferredSize(new Dimension(300, 35));
+		JPanel pnlTop = new JPanel(new FlowLayout(FlowLayout.LEFT));
+		txtTimKiem = new JTextField(30);
+		txtTimKiem.setPreferredSize(new Dimension(300, 32));
 
-        JButton btnLamMoi = new JButton("Xóa trắng");
-        Component glue = Box.createHorizontalStrut(30);
-        JButton btnThem = new JButton("Tạo Hóa Đơn");
-        btnThem.setBackground(new Color(0, 153, 76));
-        btnThem.setForeground(Color.WHITE);
-        JButton btnXem = new JButton("Xem Chi Tiết");
-        btnXem.setBackground(new Color(0, 123, 255));
-        btnXem.setForeground(Color.WHITE);
-        JButton btnXoa = new JButton("Xóa");
-        btnXoa.setBackground(new Color(204, 0, 0));
-        btnXoa.setForeground(Color.WHITE);
+		JButton btnLamMoi = new JButton("Xóa");
+		btnLamMoi.setPreferredSize(new Dimension(120, 32));
+		Component glue = Box.createHorizontalStrut(30);
+		JButton btnThem = new JButton("Tạo Hóa Đơn");
+		btnThem.setPreferredSize(new Dimension(120, 32));
+		btnThem.setBackground(new Color(0, 153, 76));
+		btnThem.setForeground(Color.WHITE);
+		JButton btnXem = new JButton("Xem Chi Tiết");
+		btnXem.setPreferredSize(new Dimension(120, 32));
+		btnXem.setBackground(new Color(0, 123, 255));
+		btnXem.setForeground(Color.WHITE);
+		JButton btnSua = new JButton("Sửa");
+		btnSua.setPreferredSize(new Dimension(120, 32));
+		btnSua.setBackground(new Color(255, 153, 5));
+		btnSua.setForeground(Color.WHITE);
+		JButton btnXoa = new JButton("Xóa");
+		btnXoa.setPreferredSize(new Dimension(120, 32));
+		btnXoa.setBackground(new Color(204, 0, 0));
+		btnXoa.setForeground(Color.WHITE);
 
-        pnlTop.add(new JLabel("Tìm kiếm (Mã/Tên KH):"));
-        pnlTop.add(txtTimKiem);
-        pnlTop.add(btnLamMoi);
-        pnlTop.add(glue);
-        pnlTop.add(btnThem);
-        pnlTop.add(btnXem);
-        pnlTop.add(btnXoa);
+		pnlTop.add(new JLabel("Tìm kiếm (Mã/Tên KH):"));
+		pnlTop.add(txtTimKiem);
+		pnlTop.add(btnLamMoi);
+		pnlTop.add(glue);
+		pnlTop.add(btnThem);
+		pnlTop.add(btnXem);
+		pnlTop.add(btnSua);
+		pnlTop.add(btnXoa);
 
-        add(pnlTop, BorderLayout.NORTH);
+		add(pnlTop, BorderLayout.NORTH);
 
-        String[] columns = {"Mã HĐ", "Khách Hàng", "Ngày Lập", "Tổng Tiền", "Ghi Chú"};
-        tableModel = new DefaultTableModel(columns, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-        table = new JTable(tableModel);
-        table.setRowHeight(30);
+		String[] columns = { "Mã hóa đơn", "Khách Hàng", "Ngày Lập", "Tổng Tiền", "Ghi Chú" };
+		tableModel = new DefaultTableModel(columns, 0) {
+			@Override
+			public boolean isCellEditable(int row, int column) {
+				return false;
+			}
+		};
+		table = new JTable(tableModel);
+		table.setRowHeight(30);
 
-        table.getColumnModel().getColumn(0).setPreferredWidth(60);
-        table.getColumnModel().getColumn(1).setPreferredWidth(180);
-        table.getColumnModel().getColumn(2).setPreferredWidth(100);
-        table.getColumnModel().getColumn(3).setPreferredWidth(120);
+		table.getColumnModel().getColumn(0).setPreferredWidth(60);
+		table.getColumnModel().getColumn(1).setPreferredWidth(180);
+		table.getColumnModel().getColumn(2).setPreferredWidth(100);
+		table.getColumnModel().getColumn(3).setPreferredWidth(120);
 
-        DefaultTableCellRenderer rightRenderer = new DefaultTableCellRenderer();
-        rightRenderer.setHorizontalAlignment(JLabel.RIGHT);
-        table.getColumnModel().getColumn(3).setCellRenderer(rightRenderer);
+		DefaultTableCellRenderer rightRenderer = new DefaultTableCellRenderer();
+		rightRenderer.setHorizontalAlignment(JLabel.RIGHT);
+		table.getColumnModel().getColumn(3).setCellRenderer(rightRenderer);
 
-        add(new JScrollPane(table), BorderLayout.CENTER);
+		add(new JScrollPane(table), BorderLayout.CENTER);
 
-        searchTimer = new Timer(500, e -> loadData(txtTimKiem.getText().trim()));
-        searchTimer.setRepeats(false);
+		searchTimer = new Timer(200, e -> loadData(txtTimKiem.getText().trim()));
+		searchTimer.setRepeats(false);
 
-        txtTimKiem.getDocument().addDocumentListener(new DocumentListener() {
-            @Override public void insertUpdate(DocumentEvent e) { restartTimer(); }
-            @Override public void removeUpdate(DocumentEvent e) { restartTimer(); }
-            @Override public void changedUpdate(DocumentEvent e) { restartTimer(); }
+		txtTimKiem.getDocument().addDocumentListener(new DocumentListener() {
+			@Override
+			public void insertUpdate(DocumentEvent e) {
+				restartTimer();
+			}
 
-            private void restartTimer() {
-                if (searchTimer.isRunning()) searchTimer.stop();
-                searchTimer.start();
-            }
-        });
+			@Override
+			public void removeUpdate(DocumentEvent e) {
+				restartTimer();
+			}
 
-        txtTimKiem.addActionListener(e -> loadData(txtTimKiem.getText().trim()));
+			@Override
+			public void changedUpdate(DocumentEvent e) {
+				restartTimer();
+			}
 
-        btnLamMoi.addActionListener(e -> {
-            txtTimKiem.setText("");
-            loadData(null);
-        });
+			private void restartTimer() {
+				if (searchTimer.isRunning())
+					searchTimer.stop();
+				searchTimer.start();
+			}
+		});
 
-        btnThem.addActionListener(e -> showHoaDonDialog(null));
-        btnXem.addActionListener(e -> thucHienXem());
-        btnXoa.addActionListener(e -> thucHienXoa());
+		txtTimKiem.addActionListener(e -> loadData(txtTimKiem.getText().trim()));
 
-        table.addKeyListener(new KeyAdapter() {
-            @Override
-            public void keyPressed(KeyEvent e) {
-                if (e.getKeyCode() == KeyEvent.VK_DELETE) {
-                    thucHienXoa();
-                }
-            }
-        });
+		btnLamMoi.addActionListener(e -> {
+			txtTimKiem.setText("");
+			loadData(null);
+		});
 
-        JPopupMenu popupMenu = new JPopupMenu();
-        JMenuItem mnuXem = new JMenuItem("Xem chi tiết / Sửa");
-        JMenuItem mnuXoa = new JMenuItem("Xóa hóa đơn");
-        JMenuItem mnuTaiLai = new JMenuItem("Tải lại danh sách");
+		btnThem.addActionListener(e -> thucHienThem());
+		btnXem.addActionListener(e -> thucHienXem());
+		btnSua.addActionListener(e -> thucHienSua());
+		btnXoa.addActionListener(e -> thucHienXoa());
 
-        mnuXem.addActionListener(e -> thucHienXem());
-        mnuXoa.addActionListener(e -> thucHienXoa());
-        mnuTaiLai.addActionListener(e -> loadData(null));
+		table.addKeyListener(new KeyAdapter() {
+			@Override
+			public void keyPressed(KeyEvent e) {
+				if (e.getKeyCode() == KeyEvent.VK_DELETE) {
+					thucHienXoa();
+				}
+			}
+		});
 
-        popupMenu.add(mnuXem);
-        popupMenu.add(mnuXoa);
-        popupMenu.addSeparator();
-        popupMenu.add(mnuTaiLai);
+		JPopupMenu popupMenu = new JPopupMenu();
+		JMenuItem mnuXem = new JMenuItem("Xem chi tiết");
+		JMenuItem mnuSua = new JMenuItem("Sửa");
+		JMenuItem mnuXoa = new JMenuItem("Xóa hóa đơn");
+		JMenuItem mnuTaiLai = new JMenuItem("Tải lại danh sách");
 
-        table.setComponentPopupMenu(popupMenu);
-        table.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseReleased(MouseEvent e) {
-                if (SwingUtilities.isRightMouseButton(e)) {
-                    int r = table.rowAtPoint(e.getPoint());
-                    if (r >= 0 && r < table.getRowCount()) {
-                        table.setRowSelectionInterval(r, r);
-                    } else {
-                        table.clearSelection();
-                    }
-                }
-            }
-            
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                if (e.getClickCount() == 2) {
-                    thucHienXem();
-                }
-            }
-        });
+		mnuXem.addActionListener(e -> thucHienXem());
+		mnuXoa.addActionListener(e -> thucHienSua());
+		mnuXoa.addActionListener(e -> thucHienXoa());
+		mnuTaiLai.addActionListener(e -> loadData(null));
 
-        loadData(null);
-    }
+		popupMenu.add(mnuXem);
+		popupMenu.add(mnuXoa);
+		popupMenu.addSeparator();
+		popupMenu.add(mnuTaiLai);
 
-    private void thucHienXem() {
-        int row = table.getSelectedRow();
-        if (row >= 0) {
-            int maHD = (int) table.getValueAt(row, 0);
-            HoaDon hd = service.layHoaDonTheoMa(maHD);
-            showHoaDonDialog(hd);
-        } else {
-            JOptionPane.showMessageDialog(this, "Vui lòng chọn hóa đơn cần xem!");
-        }
-    }
+		table.setComponentPopupMenu(popupMenu);
+		table.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseReleased(MouseEvent e) {
+				if (SwingUtilities.isRightMouseButton(e)) {
+					int r = table.rowAtPoint(e.getPoint());
+					if (r >= 0 && r < table.getRowCount()) {
+						table.setRowSelectionInterval(r, r);
+					} else {
+						table.clearSelection();
+					}
+				}
+			}
 
-    private void thucHienXoa() {
-        int row = table.getSelectedRow();
-        if (row >= 0) {
-            int maHD = (int) table.getValueAt(row, 0);
-            int confirm = JOptionPane.showConfirmDialog(this, 
-                    "Bạn có chắc muốn xóa hóa đơn mã: " + maHD + "?\nLưu ý: Không thể phục hồi.", 
-                    "Xác nhận", JOptionPane.YES_NO_OPTION);
-            
-            if (confirm == JOptionPane.YES_OPTION) {
-                String msg = service.xoaHoaDon(maHD);
-                JOptionPane.showMessageDialog(this, msg);
-                if (msg.contains("thành công")) {
-                    loadData(null);
-                }
-            }
-        } else {
-            JOptionPane.showMessageDialog(this, "Vui lòng chọn hóa đơn cần xóa!");
-        }
-    }
+			@Override
+			public void mouseClicked(MouseEvent e) {
+				if (e.getClickCount() == 2) {
+					thucHienXem();
+				}
+			}
+		});
 
-    private void showHoaDonDialog(HoaDon hoaDon) {
-        Frame parent = (Frame) SwingUtilities.getWindowAncestor(this);
-        // HoaDonDialog này sẽ rất khác các Dialog trước vì nó cần chọn Khách và thêm nhiều SP
-        HoaDonDialog dialog = new HoaDonDialog(parent, hoaDon, service);
-        dialog.setVisible(true);
-        if (dialog.isSuccess()) {
-            loadData(txtTimKiem.getText().trim());
-        }
-    }
+		loadData(null);
+	}
+	
+	private void thucHienThem() {
+		Frame parent = (Frame) SwingUtilities.getWindowAncestor(this);
+		HoaDonDialog dialog = new HoaDonDialog(parent, null, service, false);
+		
+		dialog.setVisible(true);
+	    
+	    if (dialog.isSuccess()) {
+	        loadData(null);
+	    }
+	}
 
-    private void loadData(String keyword) {
-        tableModel.setRowCount(0);
-        List<HoaDon> list = (keyword == null || keyword.isEmpty()) ? 
-                            service.layTatCaHoaDon() : service.timKiemHoaDon(keyword);
-        
-        for (HoaDon hd : list) {
-            tableModel.addRow(new Object[]{
-                hd.getMaHoaDon(),
-                hd.getTenKhachHang(),
-                hd.getNgayLap(),
-                FormatterUtil.formatVND(hd.getTongTien()),
-                hd.getGhiChu()
-            });
-        }
-    }
+	private void thucHienSua() {
+		int row = table.getSelectedRow();
+		if (row >= 0) {
+			int maHD = (int) table.getValueAt(row, 0);
+			HoaDon hd = service.layHoaDonTheoMa(maHD);
+			
+			Frame parent = (Frame) SwingUtilities.getWindowAncestor(this);
+
+			HoaDonDialog dialog = new HoaDonDialog(parent, hd, service, true);
+			dialog.setVisible(true);
+			if (dialog.isSuccess()) {
+				loadData(txtTimKiem.getText().trim());
+			}
+		} else {
+			JOptionPane.showMessageDialog(this, "Vui lòng chọn hóa đơn cần sửa!");
+		}
+	}
+
+	private void thucHienXem() {
+		int row = table.getSelectedRow();
+		if (row >= 0) {
+			int maHD = (int) table.getValueAt(row, 0);
+			HoaDon hd = service.layHoaDonTheoMa(maHD);
+			
+			Frame parent = (Frame) SwingUtilities.getWindowAncestor(this);
+
+			HoaDonDialog dialog = new HoaDonDialog(parent, hd, service, false);
+			dialog.setVisible(true);
+			if (dialog.isSuccess()) {
+				loadData(txtTimKiem.getText().trim());
+			}
+		} else {
+			JOptionPane.showMessageDialog(this, "Vui lòng chọn hóa đơn cần xem!");
+		}
+	}
+
+	private void thucHienXoa() {
+		int row = table.getSelectedRow();
+		if (row >= 0) {
+			int maHD = (int) table.getValueAt(row, 0);
+			int confirm = JOptionPane.showConfirmDialog(this,
+					"Bạn có chắc muốn xóa hóa đơn mã: " + maHD + "?\nLưu ý: Không thể phục hồi.", "Xác nhận",
+					JOptionPane.YES_NO_OPTION);
+
+			if (confirm == JOptionPane.YES_OPTION) {
+				String msg = service.xoaHoaDon(maHD);
+				JOptionPane.showMessageDialog(this, msg);
+				if (msg.contains("thành công")) {
+					loadData(null);
+				}
+			}
+		} else {
+			JOptionPane.showMessageDialog(this, "Vui lòng chọn hóa đơn cần xóa!");
+		}
+	}
+
+	private void loadData(String keyword) {
+		tableModel.setRowCount(0);
+		List<HoaDon> list = (keyword == null || keyword.isEmpty()) ? service.layTatCaHoaDon()
+				: service.timKiemHoaDon(keyword);
+
+		for (HoaDon hd : list) {
+			tableModel.addRow(new Object[] { hd.getMaHoaDon(), hd.getTenKhachHang(), hd.getNgayLap(),
+					FormatterUtil.formatVND(hd.getTongTien()), hd.getGhiChu() });
+		}
+	}
 }
