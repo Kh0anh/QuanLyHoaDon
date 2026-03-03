@@ -33,12 +33,13 @@ public class HoaDonDAO {
 		List<HoaDon> list = new ArrayList<>();
 		String sql = "SELECT hd.*, kh.HoTen as TenKhachHang " + "FROM HoaDon hd "
 				+ "LEFT JOIN KhachHang kh ON hd.MaKhachHang = kh.MaKhachHang "
-				+ "WHERE kh.HoTen LIKE ? OR hd.MaHoaDon LIKE ?";
+				+ "WHERE kh.HoTen LIKE ? OR hd.MaHoaDon LIKE ? OR hd.GhiChu LIKE ?";
 
 		try (Connection conn = DatabaseHelper.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
 			pstmt.setString(1, "%" + tuKhoa + "%");
 			pstmt.setString(2, "%" + tuKhoa + "%");
+			pstmt.setString(3, "%" + tuKhoa + "%");
 
 			ResultSet rs = pstmt.executeQuery();
 			while (rs.next()) {

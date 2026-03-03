@@ -90,11 +90,12 @@ public class SanPhamDAO {
 
 	public List<SanPham> timKiem(String tuKhoa) {
 		List<SanPham> list = new ArrayList<>();
-		String sql = "SELECT * FROM SanPham WHERE TrangThai=1 AND (TenSanPham LIKE ? OR MaSanPham LIKE ?)";
+		String sql = "SELECT * FROM SanPham WHERE TrangThai=1 AND (TenSanPham LIKE ? OR MaSanPham LIKE ? OR MoTa LIKE ?)";
 		try (Connection conn = DatabaseHelper.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
 			String key = "%" + tuKhoa + "%";
 			pstmt.setString(1, key);
 			pstmt.setString(2, key);
+			pstmt.setString(3, key);
 			ResultSet rs = pstmt.executeQuery();
 			while (rs.next())
 				list.add(mapRow(rs));

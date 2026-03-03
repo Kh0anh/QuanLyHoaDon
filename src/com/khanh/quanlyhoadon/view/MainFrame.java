@@ -24,6 +24,5 @@ public class MainFrame extends JFrame {
 		tabbedPane.addTab("Sản phẩm", new ImageIcon(), new TabSanPham(), "Quản lý kho hàng");
 
 		this.add(tabbedPane);
-
 	}
 }

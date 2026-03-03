@@ -54,7 +54,7 @@ public class TabQuanLyHoaDon extends JPanel {
 		btnXoa.setBackground(new Color(204, 0, 0));
 		btnXoa.setForeground(Color.WHITE);
 
-		pnlTop.add(new JLabel("Tìm kiếm (Mã/Tên KH):"));
+		pnlTop.add(new JLabel("Tìm kiếm (Mã/Tên khách hàng):"));
 		pnlTop.add(txtTimKiem);
 		pnlTop.add(btnLamMoi);
 		pnlTop.add(glue);

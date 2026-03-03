@@ -5,15 +5,16 @@ import java.awt.EventQueue;
 import javax.swing.UIManager;
 
 import com.formdev.flatlaf.FlatLightLaf;
-
+import com.khanh.quanlyhoadon.config.DatabaseHelper;
+import com.khanh.quanlyhoadon.util.ConfigUtil;
 import com.khanh.quanlyhoadon.view.MainFrame;
 
 public class Main {
 	public static void main(String[] args) {
+		DatabaseHelper.initDatabase();
+		
 		EventQueue.invokeLater(() -> {
 			try {
-				UIManager.put("Button.minimumWidth", 120);
-				UIManager.put("Button.minimumHeight", 40);
 				FlatLightLaf.setup();
 
 				MainFrame frame = new MainFrame();

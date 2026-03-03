@@ -1,9 +1,13 @@
 package com.khanh.quanlyhoadon.view.dialogs;
 
 import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+
 import java.awt.*;
 import com.khanh.quanlyhoadon.model.KhachHang;
 import com.khanh.quanlyhoadon.service.KhachHangService;
+import com.khanh.quanlyhoadon.util.ValidatorUtil;
 
 public class KhachHangDialog extends JDialog {
 
@@ -13,6 +17,8 @@ public class KhachHangDialog extends JDialog {
 
 	private JTextField txtHoTen, txtSoDienThoai;
 	private JTextArea txtDiaChi, txtGhiChu;
+	
+	private final Color COLOR_ERROR = new Color(255, 220, 220);
 
 	public KhachHangDialog(Frame parent, KhachHang khachHangEdit, KhachHangService service) {
 		super(parent, khachHangEdit == null ? "Thêm Khách Hàng" : "Cập Nhật Khách Hàng", true);
@@ -53,7 +59,7 @@ public class KhachHangDialog extends JDialog {
 
 		gbc.gridx = 0;
 		gbc.gridy = 1;
-		pnlForm.add(new JLabel("Số điện thoại:"), gbc);
+		pnlForm.add(new JLabel("Số điện thoại (*):"), gbc);
 		gbc.gridx = 1;
 		gbc.gridy = 1;
 		pnlForm.add(txtSoDienThoai, gbc);
@@ -88,6 +94,23 @@ public class KhachHangDialog extends JDialog {
 
 		btnLuu.addActionListener(e -> luuDuLieu());
 		btnHuy.addActionListener(e -> dispose());
+		
+		txtSoDienThoai.getDocument().addDocumentListener(new DocumentListener() {
+			@Override
+			public void insertUpdate(DocumentEvent e) {
+				filterSoDienThoai();
+			}
+
+			@Override
+			public void removeUpdate(DocumentEvent e) {
+				filterSoDienThoai();
+			}
+
+			@Override
+			public void changedUpdate(DocumentEvent e) {
+				filterSoDienThoai();
+			}
+		});
 	}
 
 	private void fillData() {
@@ -98,18 +121,43 @@ public class KhachHangDialog extends JDialog {
 			txtGhiChu.setText(khachHangEdit.getGhiChu());
 		}
 	}
+	
+	private void filterSoDienThoai() {
+		String soDienThoai = txtSoDienThoai.getText().trim();
+		
+		if (!ValidatorUtil.isValidPhoneNumber(soDienThoai)) {
+			txtSoDienThoai.setBackground(COLOR_ERROR);
+			return;
+		} else {
+			txtSoDienThoai.setBackground(Color.WHITE);
+			return;
+		}
+	}
 
 	private void luuDuLieu() {
 		String ten = txtHoTen.getText().trim();
+		String soDienThoai = txtSoDienThoai.getText().trim();
 		if (ten.isEmpty()) {
 			JOptionPane.showMessageDialog(this, "Họ tên không được để trống!", "Lỗi", JOptionPane.ERROR_MESSAGE);
+			txtHoTen.requestFocus();
+			return;
+		}
+		
+		if (!ValidatorUtil.isValidPhoneNumber(soDienThoai)) {
+			JOptionPane.showMessageDialog(this, "Số điện thoại không được để trống!", "Lỗi", JOptionPane.ERROR_MESSAGE);
+			txtHoTen.requestFocus();
+			return;
+		}
+		
+		if (soDienThoai.isEmpty()) {
+			JOptionPane.showMessageDialog(this, "Số điện thoại không được để trống!", "Lỗi", JOptionPane.ERROR_MESSAGE);
 			txtHoTen.requestFocus();
 			return;
 		}
 
 		KhachHang kh = new KhachHang();
 		kh.setHoTen(ten);
-		kh.setSoDienThoai(txtSoDienThoai.getText().trim());
+		kh.setSoDienThoai(soDienThoai);
 		kh.setDiaChi(txtDiaChi.getText().trim());
 		kh.setGhiChu(txtGhiChu.getText().trim());
 

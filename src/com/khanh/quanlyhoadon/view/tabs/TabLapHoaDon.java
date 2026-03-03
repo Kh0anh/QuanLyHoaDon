@@ -83,7 +83,6 @@ public class TabLapHoaDon extends JPanel {
 		pnlSearch.add(new JLabel("Tìm sản phẩm: "), BorderLayout.WEST);
 
 		txtTimKiemSP = new JTextField();
-		txtTimKiemSP.setFont(new Font("Arial", Font.PLAIN, 14));
 		txtTimKiemSP.setPreferredSize(new Dimension(200, 32));
 		pnlSearch.add(txtTimKiemSP, BorderLayout.CENTER);
 
@@ -385,14 +384,17 @@ public class TabLapHoaDon extends JPanel {
 	}
 
 	private void loadDataSanPham() {
-		listSanPhamCache = sanPhamService.layTatCaSanPham();
 		filterSanPham();
+	}
+	
+	private void loadNewCache() {
+		listSanPhamCache = sanPhamService.layTatCaSanPham();
 	}
 
 	private void filterSanPham() {
 		String key = txtTimKiemSP.getText().toLowerCase().trim();
 		modelSanPham.setRowCount(0);
-
+		loadNewCache();
 		List<SanPham> filtered = listSanPhamCache.stream().filter(sp -> key.isEmpty()
 				|| sp.getTenSanPham().toLowerCase().contains(key) || String.valueOf(sp.getMaSanPham()).contains(key))
 				.collect(Collectors.toList());
@@ -503,6 +505,7 @@ public class TabLapHoaDon extends JPanel {
 		if (key.isEmpty()) {
 			txtTimKiemKH.setBackground(Color.WHITE);
 			selectedKhachHang = null;
+			loadDataKhachHang();
 		} else {
 			if (selectedKhachHang != null) {
 				String info = String.format("%s - %s", selectedKhachHang.getHoTen(),

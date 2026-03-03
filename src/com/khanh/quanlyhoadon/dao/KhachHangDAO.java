@@ -27,13 +27,15 @@ public class KhachHangDAO {
 
 	public List<KhachHang> timKiem(String tuKhoa) {
 		List<KhachHang> list = new ArrayList<>();
-		String sql = "SELECT * FROM KhachHang WHERE HoTen LIKE ? OR SoDienThoai LIKE ?";
+		String sql = "SELECT * FROM KhachHang WHERE HoTen LIKE ? OR SoDienThoai LIKE ? OR DiaChi LIKE ? OR GhiChu LIKE ?";
 
 		try (Connection conn = DatabaseHelper.getConnection(); PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
 			String key = "%" + tuKhoa + "%";
 			pstmt.setString(1, key);
 			pstmt.setString(2, key);
+			pstmt.setString(3, key);
+			pstmt.setString(4, key);
 
 			ResultSet rs = pstmt.executeQuery();
 			while (rs.next()) {
